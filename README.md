@@ -29,12 +29,18 @@ pnpm test:watch # vitest, watch mode
 
 ```
 src/app/
-  layout.tsx    root layout
+  layout.tsx    root layout, fonts
   page.tsx      /
-  globals.css   Tailwind entry point
+  globals.css   Tailwind entry point, design tokens, animations
+src/assets/     images imported by components
 ```
 
 Imports resolve `@/*` to `src/*`.
+
+Images live in `src/assets/` and are imported rather than referenced by URL, so
+`next/image` reads their dimensions at build time and serves resized AVIF/WebP.
+Under Vitest a small plugin in `vitest.config.mts` reproduces that import shape,
+which Vite otherwise resolves to a bare URL string.
 
 ## Deploy
 

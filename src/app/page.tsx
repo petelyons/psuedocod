@@ -1,8 +1,52 @@
+import Image from "next/image";
+
+import cod from "@/assets/psuedocod.png";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-2">
-      <h1 className="text-2xl font-semibold tracking-tight">psuedocod</h1>
-      <p className="text-sm text-gray-500">Nothing here yet.</p>
+    <main className="cod-ground relative flex min-h-screen flex-col overflow-hidden font-mono">
+      <header className="flex items-center justify-between border-b border-cod-bone/15 px-6 py-4 text-[0.6875rem] uppercase tracking-[0.22em] text-cod-bone/60 sm:px-10">
+        <span>Specimen 001 &middot; North Atlantic</span>
+        <span
+          aria-hidden
+          className="size-1.5 rounded-full bg-cod-magenta"
+        />
+      </header>
+
+      <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-10">
+        <div className="@container w-full max-w-6xl">
+          <h1 className="cod-wordmark relative z-10 text-center text-cod-bone">
+            psuedocod
+          </h1>
+
+          {/* The fish is pulled up over the wordmark's baseline, and down into
+              its own transparent lower margin, to sit optically centred. */}
+          <div className="relative -mt-[6%] -mb-[5%]">
+            <div aria-hidden className="cod-glow" />
+
+            <div className="cod-fish-enter relative z-20">
+              <Image
+                src={cod}
+                alt="An Atlantic cod illustrated in saturated neon colouration."
+                priority
+                sizes="(max-width: 768px) 100vw, 1152px"
+                className="cod-fish h-auto w-full"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer className="flex flex-col gap-4 border-t border-cod-bone/15 px-6 py-5 text-[0.6875rem] uppercase tracking-[0.22em] text-cod-bone/60 sm:flex-row sm:items-center sm:justify-between sm:px-10">
+        <span className="flex items-center gap-3">
+          <span aria-hidden className="cod-scale" />
+          <span>40 cm</span>
+        </span>
+        <span className="font-display text-sm italic normal-case tracking-normal text-cod-bone/85">
+          Gadus psuedodelicus
+        </span>
+        <span>Colouration unexplained</span>
+      </footer>
     </main>
   );
 }

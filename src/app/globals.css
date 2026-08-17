@@ -1,1 +1,154 @@
 @import "tailwindcss";
+
+@theme {
+  --color-cod-abyss: #0a0e2a;
+  --color-cod-deep: #141a47;
+  --color-cod-magenta: #ff2d95;
+  --color-cod-cyan: #22e0ff;
+  --color-cod-amber: #ffb020;
+  --color-cod-bone: #f2ede4;
+
+  --font-display: var(--font-bodoni-moda), ui-serif, Georgia, serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--color-cod-abyss);
+  color: var(--color-cod-bone);
+}
+
+/* Deep-water ground: lifted at the centre, falling off to the edges. */
+.cod-ground {
+  background: radial-gradient(
+    125% 85% at 50% 38%,
+    var(--color-cod-deep) 0%,
+    var(--color-cod-abyss) 62%
+  );
+}
+
+/* The bloom behind the specimen. Colours are sampled from the fish itself. */
+.cod-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84%;
+  height: 58%;
+  transform: translate(-50%, -50%);
+  filter: blur(80px);
+  background:
+    radial-gradient(
+      45% 60% at 35% 50%,
+      rgb(255 45 149 / 0.7),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 60% at 65% 55%,
+      rgb(34 224 255 / 0.5),
+      transparent 70%
+    ),
+    radial-gradient(
+      30% 40% at 50% 45%,
+      rgb(255 176 32 / 0.35),
+      transparent 70%
+    );
+  animation: cod-bloom 1400ms ease-out both;
+}
+
+/* Sized in container units, not viewport units, so the wordmark and the fish
+   below it keep the same proportion at every width. */
+.cod-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 14cqw, 9rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  animation: cod-rise 900ms ease-out both;
+}
+
+/* Entry and idle are split across two elements so their transforms don't collide. */
+.cod-fish-enter {
+  animation: cod-drift 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cod-fish {
+  animation: cod-float 6s ease-in-out 1100ms infinite;
+}
+
+/* Scale bar with end ticks, as on a plate. */
+.cod-scale {
+  position: relative;
+  display: block;
+  height: 1px;
+  width: 4rem;
+  background: var(--color-cod-amber);
+}
+
+.cod-scale::before,
+.cod-scale::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  height: 7px;
+  width: 1px;
+  background: var(--color-cod-amber);
+}
+
+.cod-scale::before {
+  left: 0;
+}
+
+.cod-scale::after {
+  right: 0;
+}
+
+@keyframes cod-bloom {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes cod-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cod-drift {
+  from {
+    opacity: 0;
+    transform: translateX(-3%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cod-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.2%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cod-glow,
+  .cod-wordmark,
+  .cod-fish-enter,
+  .cod-fish {
+    animation: none;
+  }
+}
