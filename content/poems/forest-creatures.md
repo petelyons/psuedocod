@@ -1,6 +1,6 @@
 ---
 title: "Forest Creatures"
-published: true
+published: false
 specimen: 24
 theme: "water"
 habitat: "Den"

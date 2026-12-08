@@ -1,6 +1,6 @@
 ---
 title: "Birthday Boy"
-published: true
+published: false
 specimen: 31
 theme: "water"
 habitat: "Solar orbit"

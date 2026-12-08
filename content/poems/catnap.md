@@ -1,6 +1,6 @@
 ---
 title: "Catnap"
-published: true
+published: false
 specimen: 26
 theme: "water"
 habitat: "Lap"

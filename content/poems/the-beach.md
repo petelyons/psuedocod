@@ -1,6 +1,6 @@
 ---
 title: "The Beach"
-published: true
+published: false
 specimen: 35
 theme: "water"
 habitat: "Intertidal"

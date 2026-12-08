@@ -1,6 +1,6 @@
 ---
 title: "Cruciform"
-published: true
+published: false
 specimen: 15
 theme: "water"
 habitat: "Churchyard"

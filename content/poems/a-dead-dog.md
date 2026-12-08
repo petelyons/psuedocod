@@ -1,6 +1,6 @@
 ---
 title: "A Dead Dog"
-published: true
+published: false
 specimen: 37
 theme: "water"
 habitat: "Kennel"
