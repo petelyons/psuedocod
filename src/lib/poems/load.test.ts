@@ -106,6 +106,11 @@ describe("loadPoems", () => {
     expect(() => loadPoems(d)).toThrow(/missing-habitat\.md.*habitat/);
   });
 
+  it("names the file when a label value is badly quoted", () => {
+    const d = writePoemDir({ "bad.md": '---\ntitle: "She said "hi""\npublished: false\n---\nx\n' });
+    expect(() => loadPoems(d)).toThrow(/bad\.md.*title/);
+  });
+
   it("rejects an unknown theme", () => {
     const d = writePoemDir({ "s.md": published("S", 5, "sea", "tidal") });
     expect(() => loadPoems(d)).toThrow(/theme "sea"/);

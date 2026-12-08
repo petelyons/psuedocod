@@ -24,14 +24,20 @@ export function parseFrontmatter(text: string): {
     const colon = line.indexOf(":");
     if (colon === -1) continue;
     const key = line.slice(0, colon).trim();
-    if (key) data[key] = parseValue(line.slice(colon + 1).trim());
+    if (key) data[key] = parseValue(key, line.slice(colon + 1).trim());
   }
   return { data, body };
 }
 
-function parseValue(raw: string): string {
+function parseValue(key: string, raw: string): string {
   if (raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"')) {
-    return String(JSON.parse(raw));
+    try {
+      return String(JSON.parse(raw));
+    } catch {
+      throw new Error(
+        `badly quoted value for "${key}": ${raw} (write inner quotes as \\")`,
+      );
+    }
   }
   return raw;
 }

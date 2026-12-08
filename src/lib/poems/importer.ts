@@ -23,7 +23,12 @@ export function knownSources(poemsDir: string): Map<string, string> {
   const sources = new Map<string, string>();
   for (const e of readdirSync(poemsDir, { withFileTypes: true })) {
     if (!e.isFile() || !e.name.endsWith(".md")) continue;
-    const { data } = parseFrontmatter(readFileSync(path.join(poemsDir, e.name), "utf8"));
+    let data: Record<string, string>;
+    try {
+      ({ data } = parseFrontmatter(readFileSync(path.join(poemsDir, e.name), "utf8")));
+    } catch (error) {
+      throw new Error(`${e.name}: ${(error as Error).message}`);
+    }
     if (data.source) sources.set(data.source, e.name.slice(0, -".md".length));
   }
   return sources;
@@ -57,15 +62,25 @@ export function importNote(
   return { slug, flags: [...titleFlags, ...flags] };
 }
 
-/** Imports every note that no repo poem names as its source. */
-export function importAll(
-  sourceDir: string,
-  poemsDir: string,
-): { slug: string; filename: string; flags: string[] }[] {
+export type ImportResult =
+  | { filename: string; slug: string; flags: string[] }
+  | { filename: string; error: string };
+
+/**
+ * Imports every note that no repo poem names as its source. A note that can't
+ * be imported (a slug clash) is reported in place and the rest carry on.
+ */
+export function importAll(sourceDir: string, poemsDir: string): ImportResult[] {
   const known = knownSources(poemsDir);
   return listNotes(sourceDir)
     .filter((filename) => !known.has(filename))
-    .map((filename) => ({ filename, ...importNote(sourceDir, poemsDir, filename) }));
+    .map((filename) => {
+      try {
+        return { filename, ...importNote(sourceDir, poemsDir, filename) };
+      } catch (error) {
+        return { filename, error: (error as Error).message };
+      }
+    });
 }
 
 /** After an edit has been applied by hand, refresh the poem's snapshot. */

@@ -38,9 +38,18 @@ function main(args: string[]) {
       const src = sourceDir();
       if (arg === "--all") {
         const results = importAll(src, POEMS_DIR);
-        for (const { slug, flags } of results) printImport(slug, flags);
-        const n = results.length;
+        let failed = 0;
+        for (const result of results) {
+          if ("error" in result) {
+            failed++;
+            console.error(`NOT IMPORTED ${result.filename}: ${result.error}`);
+          } else {
+            printImport(result.slug, result.flags);
+          }
+        }
+        const n = results.length - failed;
         console.log(`Imported ${n} ${n === 1 ? "note as a draft" : "notes as drafts"}.`);
+        if (failed) throw new CliError(`${failed} note${failed === 1 ? "" : "s"} not imported; see above.`);
       } else {
         const { slug, flags } = importNote(src, POEMS_DIR, arg);
         printImport(slug, flags);

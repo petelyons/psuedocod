@@ -29,9 +29,13 @@ export function loadPoems(dir: string = poemsDir()): Poem[] {
   const bySpecimen = new Map<number, string>();
 
   for (const file of files) {
-    const { data, body } = parseFrontmatter(
-      readFileSync(path.join(dir, file), "utf8"),
-    );
+    let parsed: ReturnType<typeof parseFrontmatter>;
+    try {
+      parsed = parseFrontmatter(readFileSync(path.join(dir, file), "utf8"));
+    } catch (error) {
+      throw new PoemValidationError(`${file}: ${(error as Error).message}`);
+    }
+    const { data, body } = parsed;
     if (data.published !== "true") continue;
 
     const poem = toPoem(file, data, body);

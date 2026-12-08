@@ -64,6 +64,11 @@ describe("listNotes and knownSources", () => {
     expect(listNotes(sourceDir())).toEqual(["Fresh.md", "Slack Tide.md"]);
   });
 
+  it("names the file when a poem's label cannot be read", () => {
+    const poems = writePoemDir({ "bad.md": '---\ntitle: "She said "hi""\n---\nx\n' });
+    expect(() => knownSources(poems)).toThrow(/bad\.md.*title/);
+  });
+
   it("maps every repo poem's source to its slug, published or not", () => {
     const poems = writePoemDir({
       "a.md": poemFile({ title: "A", published: true, source: "A note.md" }),
@@ -86,6 +91,23 @@ describe("importAll", () => {
     importNote(src, poems, "Slack Tide.md");
     expect(importAll(src, poems).map((r) => r.filename)).toEqual(["Fresh.md"]);
     expect(readdirSync(poems).sort()).toEqual([".source", "fresh.md", "slack-tide.md"]);
+  });
+});
+
+describe("importAll with clashing slugs", () => {
+  it("imports what it can and reports each clash instead of stopping", () => {
+    const src = writePoemDir({
+      // Different files, same slug. (Not a case-only clash: macOS disks are case-insensitive.)
+      "Birthday 2011.md": "placeholder one\n",
+      "Birthday-2011.md": "placeholder two\n",
+      "Zed.md": "placeholder three\n",
+    });
+    const poems = writePoemDir({});
+    expect(importAll(src, poems)).toEqual([
+      { filename: "Birthday 2011.md", slug: "birthday-2011", flags: [] },
+      { filename: "Birthday-2011.md", error: expect.stringMatching(/"birthday-2011" already exists/) },
+      { filename: "Zed.md", slug: "zed", flags: [] },
+    ]);
   });
 });
 
