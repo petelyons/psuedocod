@@ -80,7 +80,7 @@ body {
   display: block;
   height: 1px;
   width: 4rem;
-  background: var(--color-cod-amber);
+  background: var(--accent, var(--color-cod-amber));
 }
 
 .cod-scale::before,
@@ -90,7 +90,7 @@ body {
   top: -3px;
   height: 7px;
   width: 1px;
-  background: var(--color-cod-amber);
+  background: var(--accent, var(--color-cod-amber));
 }
 
 .cod-scale::before {
@@ -146,6 +146,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .cod-glow,
+  .poem-entry,
   .cod-wordmark,
   .cod-fish-enter,
   .cod-fish {
@@ -162,4 +163,168 @@ body {
   white-space: pre-wrap;
   padding-left: calc(1.5em + var(--line-offset, 0em));
   text-indent: -1.5em;
+}
+
+/* ---- Poem plates -------------------------------------------------------
+   One template, three treatments, keyed on [data-theme]. The theme shows only
+   as accent, ground and setting; it is never written on the page. */
+
+[data-theme="work"] {
+  --accent: var(--color-cod-amber);
+}
+
+[data-theme="water"] {
+  --accent: var(--color-cod-cyan);
+}
+
+[data-theme="love"] {
+  --accent: var(--color-cod-magenta);
+}
+
+.poem-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.poem-field {
+  margin: 0.6rem 0 2.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.poem-inscription {
+  margin-top: 2.25rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(242 237 228 / 0.5);
+}
+
+.poem-glow {
+  position: absolute;
+  pointer-events: none;
+}
+
+.poem-entry {
+  animation: cod-rise 900ms ease-out both;
+}
+
+/* Work: a flat ledger. Mono lines sit on faint amber rules; a clock in the corner. */
+[data-theme="work"].poem-ground {
+  background: #0b0d1c;
+}
+
+[data-theme="work"] [data-poem] {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+  color: rgb(242 237 228 / 0.88);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.75rem - 1px),
+    rgb(255 176 32 / 0.12) calc(1.75rem - 1px) 1.75rem
+  );
+}
+
+/* A whole ruled line between stanzas keeps every line on its rule. */
+[data-theme="work"] [data-stanza] + [data-stanza] {
+  margin-top: 1.75rem;
+}
+
+.poem-clock {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  color: rgb(255 176 32 / 0.5);
+}
+
+/* Water: open water falling away below, a low cyan glow, lines in a swell. */
+[data-theme="water"].poem-ground {
+  background: linear-gradient(
+    to bottom,
+    #102a5a 0%,
+    var(--color-cod-deep) 35%,
+    var(--color-cod-abyss) 100%
+  );
+}
+
+[data-theme="water"] .poem-glow {
+  left: -10%;
+  right: -10%;
+  bottom: -60px;
+  height: 320px;
+  background: radial-gradient(
+    60% 50% at 50% 60%,
+    rgb(34 224 255 / 0.22),
+    transparent 70%
+  );
+  filter: blur(30px);
+}
+
+[data-theme="water"] [data-poem] {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 2.05;
+}
+
+[data-theme="water"] [data-stanza] + [data-stanza] {
+  margin-top: 1.4em;
+}
+
+[data-theme="water"] [data-swell="on"] [data-line]:nth-child(4n + 2) {
+  --line-offset: 1.2em;
+}
+
+[data-theme="water"] [data-swell="on"] [data-line]:nth-child(4n + 3) {
+  --line-offset: 2em;
+}
+
+[data-theme="water"] [data-swell="on"] [data-line]:nth-child(4n + 4) {
+  --line-offset: 1em;
+}
+
+/* Love: a warm bloom behind the poem; centred Bodoni italic. */
+[data-theme="love"].poem-ground {
+  background: radial-gradient(
+    125% 85% at 50% 40%,
+    #2a1240 0%,
+    var(--color-cod-abyss) 65%
+  );
+}
+
+[data-theme="love"] .poem-glow {
+  left: 50%;
+  top: 45%;
+  width: 70%;
+  height: 45%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(255 45 149 / 0.28), transparent);
+  filter: blur(40px);
+}
+
+[data-theme="love"] article {
+  text-align: center;
+}
+
+[data-theme="love"] [data-poem] {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.125rem;
+  line-height: 1.85;
+}
+
+/* Centred lines have no left edge to hang from. */
+[data-theme="love"] [data-line] {
+  padding-left: 0;
+  text-indent: 0;
+}
+
+[data-theme="love"] [data-stanza] + [data-stanza] {
+  margin-top: 1.3em;
 }
