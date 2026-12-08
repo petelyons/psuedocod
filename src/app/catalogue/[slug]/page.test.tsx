@@ -102,9 +102,9 @@ describe("PoemPage", () => {
 
   it("prebuilds only published poems", () => {
     expect(generateStaticParams()).toEqual([
-      { slug: "kitchen" },
-      { slug: "slack-tide" },
       { slug: "standup" },
+      { slug: "slack-tide" },
+      { slug: "kitchen" },
     ]);
     expect(dynamicParams).toBe(false);
   });

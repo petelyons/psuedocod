@@ -20,14 +20,14 @@ afterEach(() => {
 });
 
 describe("CataloguePage", () => {
-  it("lists published poems, highest specimen first, each linking to its page", () => {
+  it("lists published poems, lowest specimen first, each linking to its page", () => {
     process.env.POEMS_DIR = writePoemDir(three);
     render(<CataloguePage />);
     const links = screen.getAllByRole("link", { name: /^\d{3}/ });
     expect(links.map((l) => l.getAttribute("href"))).toEqual([
-      "/catalogue/kitchen",
-      "/catalogue/slack-tide",
       "/catalogue/standup",
+      "/catalogue/slack-tide",
+      "/catalogue/kitchen",
     ]);
     expect(links[1]).toHaveAccessibleName(/^022\b.*Slack Tide.*tidal/);
     expect(screen.queryByText("Draft Poem")).toBeNull();

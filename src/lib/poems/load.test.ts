@@ -28,11 +28,11 @@ const validFiles = {
 describe("loadPoems", () => {
   const dir = writePoemDir(validFiles);
 
-  it("returns only published poems, highest specimen first, slug from filename", () => {
+  it("returns only published poems, lowest specimen first, slug from filename", () => {
     expect(loadPoems(dir).map((p) => [p.slug, p.specimen])).toEqual([
-      ["kitchen", 31],
-      ["slack-tide", 22],
       ["standup", 14],
+      ["slack-tide", 22],
+      ["kitchen", 31],
     ]);
   });
 
@@ -78,9 +78,9 @@ describe("loadPoems", () => {
       "notes.txt": "not a poem",
     });
     expect(loadPoems(d).map((p) => p.slug)).toEqual([
-      "kitchen",
-      "slack-tide",
       "standup",
+      "slack-tide",
+      "kitchen",
     ]);
   });
 

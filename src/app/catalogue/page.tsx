@@ -7,7 +7,7 @@ import { loadPoems } from "@/lib/poems/load";
 
 export const metadata: Metadata = { title: "Catalogue · psuedocod" };
 
-/** The register: one accession row per published poem, newest specimen first. */
+/** The register: one accession row per published poem, lowest specimen first. */
 export default function CataloguePage() {
   const poems = loadPoems();
 

@@ -100,7 +100,8 @@ vary with theme. Pete approved this at the volume shown in the mockup.
   the count of published poems. Nothing else on the landing page changes.
 - **Register (`/catalogue`):** one row per poem, like a museum accession book,
   showing specimen number, a small accent-coloured dot, title in Bodoni, and
-  habitat in small caps. Sorted by specimen number, highest first. The page
+  habitat in small caps. Sorted by specimen number, lowest first (changed from highest first at Pete's
+  request, 2026-12-08). The page
   uses the same catalogue bars as the rest of the site, with a link back to the
   fish. Mockup: `.superpowers/brainstorm/39743-1796407290/content/exploring.html`,
   option A.

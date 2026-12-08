@@ -18,7 +18,7 @@ export function poemsDir(): string {
   return process.env.POEMS_DIR ?? path.join(process.cwd(), "content/poems");
 }
 
-/** Published poems only, highest specimen first. Throws on an invalid published poem. */
+/** Published poems only, lowest specimen first. Throws on an invalid published poem. */
 export function loadPoems(dir: string = poemsDir()): Poem[] {
   const files = readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
@@ -49,7 +49,7 @@ export function loadPoems(dir: string = poemsDir()): Poem[] {
     poems.push(poem);
   }
 
-  return poems.sort((a, b) => b.specimen - a.specimen);
+  return poems.sort((a, b) => a.specimen - b.specimen);
 }
 
 function toPoem(file: string, data: Record<string, string>, body: string): Poem {
@@ -97,11 +97,11 @@ export function getNeighbours(
   slug: string,
   dir?: string,
 ): { previous?: Poem; next?: Poem } {
-  const poems = loadPoems(dir); // highest specimen first
+  const poems = loadPoems(dir); // lowest specimen first
   const i = poems.findIndex((poem) => poem.slug === slug);
   if (i === -1) return {};
   const neighbours: { previous?: Poem; next?: Poem } = {};
-  if (i + 1 < poems.length) neighbours.previous = poems[i + 1];
-  if (i > 0) neighbours.next = poems[i - 1];
+  if (i > 0) neighbours.previous = poems[i - 1];
+  if (i + 1 < poems.length) neighbours.next = poems[i + 1];
   return neighbours;
 }
