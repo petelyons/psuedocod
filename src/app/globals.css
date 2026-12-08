@@ -152,3 +152,14 @@ body {
     animation: none;
   }
 }
+
+/* Poem lines: one per span, whitespace kept as written. Wrapped continuations
+   hang 1.5em in, so a narrow screen's wrap never reads as the poet's break.
+   Themes shift a line with --line-offset (the water swell) without
+   disturbing the hang. */
+[data-poem] [data-line] {
+  display: block;
+  white-space: pre-wrap;
+  padding-left: calc(1.5em + var(--line-offset, 0em));
+  text-indent: -1.5em;
+}
