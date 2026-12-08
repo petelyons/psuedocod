@@ -1,16 +1,18 @@
 // Local poem tooling. Runs on Pete's Mac with plain node (type stripping):
 //   pnpm poems:import "<Note.md>" | --all
 //   pnpm poems:accept <slug>
+//   pnpm poems:check
 // POEMS_SOURCE (from .env.local) names the Obsidian folder, which is only read.
 
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 
+import { checkNotes, formatReport } from "../src/lib/poems/check.ts";
 import { acceptNote, importAll, importNote } from "../src/lib/poems/importer.ts";
 
 const POEMS_DIR = path.join(import.meta.dirname, "..", "content/poems");
 
-const USAGE = `usage: poems import "<Note.md>" | poems import --all | poems accept <slug>`;
+const USAGE = `usage: poems import "<Note.md>" | poems import --all | poems accept <slug> | poems check`;
 
 class CliError extends Error {}
 
@@ -49,6 +51,10 @@ function main(args: string[]) {
       if (!arg) throw new CliError(USAGE);
       acceptNote(sourceDir(), POEMS_DIR, arg);
       console.log(`Accepted ${arg}: snapshot refreshed.`);
+      return;
+    }
+    case "check": {
+      console.log(formatReport(checkNotes(sourceDir(), POEMS_DIR)));
       return;
     }
     default:
