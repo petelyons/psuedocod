@@ -1,0 +1,64 @@
+// Local poem tooling. Runs on Pete's Mac with plain node (type stripping):
+//   pnpm poems:import "<Note.md>" | --all
+//   pnpm poems:accept <slug>
+// POEMS_SOURCE (from .env.local) names the Obsidian folder, which is only read.
+
+import { existsSync, statSync } from "node:fs";
+import path from "node:path";
+
+import { acceptNote, importAll, importNote } from "../src/lib/poems/importer.ts";
+
+const POEMS_DIR = path.join(import.meta.dirname, "..", "content/poems");
+
+const USAGE = `usage: poems import "<Note.md>" | poems import --all | poems accept <slug>`;
+
+class CliError extends Error {}
+
+function sourceDir(): string {
+  const dir = process.env.POEMS_SOURCE;
+  if (!dir) throw new CliError("POEMS_SOURCE is not set — add it to .env.local");
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+    throw new CliError(`POEMS_SOURCE does not exist: ${dir}`);
+  }
+  return dir;
+}
+
+function printImport(slug: string, flags: string[]) {
+  console.log(slug);
+  for (const flag of flags) console.log(`  - ${flag}`);
+}
+
+function main(args: string[]) {
+  const [command, arg] = args;
+  switch (command) {
+    case "import": {
+      if (!arg) throw new CliError(USAGE);
+      const src = sourceDir();
+      if (arg === "--all") {
+        const results = importAll(src, POEMS_DIR);
+        for (const { slug, flags } of results) printImport(slug, flags);
+        const n = results.length;
+        console.log(`Imported ${n} ${n === 1 ? "note as a draft" : "notes as drafts"}.`);
+      } else {
+        const { slug, flags } = importNote(src, POEMS_DIR, arg);
+        printImport(slug, flags);
+      }
+      return;
+    }
+    case "accept": {
+      if (!arg) throw new CliError(USAGE);
+      acceptNote(sourceDir(), POEMS_DIR, arg);
+      console.log(`Accepted ${arg}: snapshot refreshed.`);
+      return;
+    }
+    default:
+      throw new CliError(USAGE);
+  }
+}
+
+try {
+  main(process.argv.slice(2));
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
