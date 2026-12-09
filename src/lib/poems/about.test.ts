@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { ABOUT_NOTE, acceptAbout } from "./about.ts";
+import { ABOUT_NOTE, acceptAbout, loadAbout } from "./about.ts";
 import { writePoemDir } from "./test-helpers.ts";
 
 const ABOUT_MD = '---\nsource: "About the site.md"\n---\nHello.\n';
@@ -28,5 +28,14 @@ describe("acceptAbout", () => {
     const src = writePoemDir({});
     const dir = writePoemDir({ "about.md": ABOUT_MD });
     expect(() => acceptAbout(src, dir)).toThrow("source note missing: About the site.md");
+  });
+});
+
+describe("loadAbout", () => {
+  it("splits the body into paragraphs", () => {
+    const dir = writePoemDir({
+      "about.md": '---\nsource: "About the site.md"\n---\n\nOne.  Two.\n\n\nThree.  \n\n',
+    });
+    expect(loadAbout(dir)).toEqual(["One.  Two.", "Three."]);
   });
 });
