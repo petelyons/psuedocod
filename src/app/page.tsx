@@ -10,23 +10,26 @@ export default function Home() {
 
   return (
     <main className="cod-ground relative flex min-h-screen flex-col overflow-hidden font-mono">
-      <header className="flex items-center justify-between border-b border-cod-bone/15 px-6 py-4 text-[0.6875rem] uppercase tracking-[0.22em] text-cod-bone/60 sm:px-10">
+      <header className="flex items-center justify-between gap-4 border-b border-cod-bone/15 px-6 py-4 text-[0.6875rem] uppercase tracking-[0.22em] text-cod-bone/60 sm:px-10">
         <span>Specimen 001 &middot; North Atlantic</span>
-        <span className="flex items-center gap-3 sm:gap-5">
-          <Link
-            href="/about"
-            className="whitespace-nowrap text-cod-bone underline decoration-cod-bone/40 underline-offset-4 hover:decoration-cod-bone"
-          >
-            About
-          </Link>
-          {count > 0 && (
+        <span className="flex items-center gap-3">
+          {/* On a phone the two links stack, so the header never clips. */}
+          <span className="flex flex-wrap justify-end gap-x-5 gap-y-2">
             <Link
-              href="/catalogue"
+              href="/about"
               className="whitespace-nowrap text-cod-bone underline decoration-cod-bone/40 underline-offset-4 hover:decoration-cod-bone"
             >
-              {`Catalogue · ${specimenCount(count)}`}
+              About
             </Link>
-          )}
+            {count > 0 && (
+              <Link
+                href="/catalogue"
+                className="whitespace-nowrap text-cod-bone underline decoration-cod-bone/40 underline-offset-4 hover:decoration-cod-bone"
+              >
+                {`Catalogue · ${specimenCount(count)}`}
+              </Link>
+            )}
+          </span>
           <span
             aria-hidden
             className="size-1.5 rounded-full bg-cod-magenta"

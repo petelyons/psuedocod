@@ -4,7 +4,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { ABOUT_NOTE } from "./about.ts";
+import { ABOUT_NOTE, ABOUT_SLUG } from "./about.ts";
 import { cleanupNote, titleFromFilename } from "./cleanup.ts";
 import { parseFrontmatter, serializeFrontmatter } from "./frontmatter.ts";
 import { slugify } from "./slug.ts";
@@ -26,7 +26,7 @@ export function listNotes(sourceDir: string): string[] {
 export function knownSources(poemsDir: string): Map<string, string> {
   const sources = new Map<string, string>();
   for (const e of readdirSync(poemsDir, { withFileTypes: true })) {
-    if (!e.isFile() || !e.name.endsWith(".md") && e.name !== ABOUT_NOTE) continue;
+    if (!e.isFile() || !e.name.endsWith(".md")) continue;
     let data: Record<string, string>;
     try {
       ({ data } = parseFrontmatter(readFileSync(path.join(poemsDir, e.name), "utf8")));
@@ -45,6 +45,9 @@ export function importNote(
 ): { slug: string; flags: string[] } {
   const { title, flags: titleFlags } = titleFromFilename(filename);
   const slug = slugify(title);
+  if (slug === ABOUT_SLUG) {
+    throw new Error(`"${ABOUT_SLUG}" is reserved for the about page (from ${filename})`);
+  }
   const poemPath = path.join(poemsDir, `${slug}.md`);
   const snapshotPath = path.join(poemsDir, SNAPSHOTS, `${slug}.md`);
   if (existsSync(poemPath) || existsSync(snapshotPath)) {

@@ -100,6 +100,14 @@ describe("the about note", () => {
     expect(listNotes(src)).toEqual(["A.md"]);
   });
 
+  it("keeps its slug: a note titled About is refused, not imported", () => {
+    const src = writePoemDir({ "About.md": "a renamed about note\n" });
+    const poems = writePoemDir({});
+    expect(() => importNote(src, poems, "About.md")).toThrow(/reserved/);
+    expect(importAll(src, poems)).toMatchObject([{ filename: "About.md", error: expect.stringMatching(/reserved/) }]);
+    expect(readdirSync(poems)).toEqual([]);
+  });
+
   it("is not imported by importAll", () => {
     const src = writePoemDir({ "A.md": "a\n", "About the site.md": "about\n" });
     const poems = writePoemDir({});
