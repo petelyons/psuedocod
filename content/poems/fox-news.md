@@ -1,6 +1,6 @@
 ---
 title: "Fox News"
-published: false
+published: true
 specimen: 28
 theme: "work"
 habitat: "Airwaves"

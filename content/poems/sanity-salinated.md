@@ -1,6 +1,6 @@
 ---
 title: "Sanity Salinated"
-published: false
+published: true
 specimen: 30
 theme: "work"
 habitat: "Long boat"

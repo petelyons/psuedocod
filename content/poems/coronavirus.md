@@ -1,6 +1,6 @@
 ---
 title: "Coronavirus"
-published: false
+published: true
 specimen: 34
 theme: "work"
 habitat: "Airborne"

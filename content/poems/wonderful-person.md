@@ -1,6 +1,6 @@
 ---
 title: "Wonderful Person"
-published: false
+published: true
 specimen: 32
 theme: "work"
 habitat: "Reservoir"

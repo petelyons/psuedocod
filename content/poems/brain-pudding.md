@@ -1,6 +1,6 @@
 ---
 title: "Brain Pudding"
-published: false
+published: true
 specimen: 9
 theme: "work"
 habitat: "Cranial"

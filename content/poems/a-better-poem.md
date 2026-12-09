@@ -1,6 +1,6 @@
 ---
 title: "A Better Poem"
-published: false
+published: true
 specimen: 6
 theme: "work"
 habitat: "Blank page"

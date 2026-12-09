@@ -1,6 +1,6 @@
 ---
 title: "Flaming Piglett"
-published: false
+published: true
 specimen: 23
 theme: "work"
 habitat: "Smokehouse"

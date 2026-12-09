@@ -1,6 +1,6 @@
 ---
 title: "Virus Meat"
-published: false
+published: true
 specimen: 36
 theme: "work"
 habitat: "Outhouse"

@@ -1,6 +1,6 @@
 ---
 title: "Owner of the Now"
-published: false
+published: true
 specimen: 25
 theme: "work"
 habitat: "Long road"

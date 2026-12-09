@@ -1,6 +1,6 @@
 ---
 title: "Modern life"
-published: false
+published: true
 specimen: 14
 theme: "work"
 habitat: "Rocks glass"

@@ -1,6 +1,6 @@
 ---
 title: "Anger Window"
-published: false
+published: true
 specimen: 12
 theme: "work"
 habitat: "Window sash"

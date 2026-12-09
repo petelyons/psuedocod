@@ -1,6 +1,6 @@
 ---
 title: "Chopped Philosophy"
-published: false
+published: true
 specimen: 16
 theme: "work"
 habitat: "Pie shop"
