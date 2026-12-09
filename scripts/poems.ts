@@ -1,18 +1,20 @@
 // Local poem tooling. Runs on Pete's Mac with plain node (type stripping):
 //   pnpm poems:import "<Note.md>" | --all
-//   pnpm poems:accept <slug>
+//   pnpm poems:accept <slug> | about
 //   pnpm poems:check
 // POEMS_SOURCE (from .env.local) names the Obsidian folder, which is only read.
 
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 
+import { ABOUT_SLUG, acceptAbout } from "../src/lib/poems/about.ts";
 import { checkNotes, formatReport } from "../src/lib/poems/check.ts";
 import { acceptNote, importAll, importNote } from "../src/lib/poems/importer.ts";
 
-const POEMS_DIR = path.join(import.meta.dirname, "..", "content/poems");
+const CONTENT_DIR = path.join(import.meta.dirname, "..", "content");
+const POEMS_DIR = path.join(CONTENT_DIR, "poems");
 
-const USAGE = `usage: poems import "<Note.md>" | poems import --all | poems accept <slug> | poems check`;
+const USAGE = `usage: poems import "<Note.md>" | poems import --all | poems accept <slug> | poems accept about | poems check`;
 
 class CliError extends Error {}
 
@@ -58,12 +60,13 @@ function main(args: string[]) {
     }
     case "accept": {
       if (!arg) throw new CliError(USAGE);
-      acceptNote(sourceDir(), POEMS_DIR, arg);
+      if (arg === ABOUT_SLUG) acceptAbout(sourceDir(), CONTENT_DIR);
+      else acceptNote(sourceDir(), POEMS_DIR, arg);
       console.log(`Accepted ${arg}: snapshot refreshed.`);
       return;
     }
     case "check": {
-      console.log(formatReport(checkNotes(sourceDir(), POEMS_DIR)));
+      console.log(formatReport(checkNotes(sourceDir(), POEMS_DIR, CONTENT_DIR)));
       return;
     }
     default:

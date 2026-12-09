@@ -94,6 +94,20 @@ describe("importAll", () => {
   });
 });
 
+describe("the about note", () => {
+  it("is left out of listNotes", () => {
+    const src = writePoemDir({ "A.md": "a\n", "About the site.md": "about\n" });
+    expect(listNotes(src)).toEqual(["A.md"]);
+  });
+
+  it("is not imported by importAll", () => {
+    const src = writePoemDir({ "A.md": "a\n", "About the site.md": "about\n" });
+    const poems = writePoemDir({});
+    importAll(src, poems);
+    expect(readdirSync(poems)).not.toContain("about-the-site.md");
+  });
+});
+
 describe("importAll with clashing slugs", () => {
   it("imports what it can and reports each clash instead of stopping", () => {
     const src = writePoemDir({

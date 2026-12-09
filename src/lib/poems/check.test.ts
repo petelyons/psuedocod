@@ -1,7 +1,8 @@
-import { mkdirSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { acceptAbout } from "./about.ts";
 import { checkNotes, formatReport } from "./check.ts";
 import { importNote } from "./importer.ts";
 import { writePoemDir } from "./test-helpers.ts";
@@ -82,7 +83,51 @@ describe("checkNotes", () => {
   });
 });
 
+/** setup() plus the about note in the source folder and an accepted about folder. */
+function setupWithAbout() {
+  const { src, poems } = setup();
+  writeFileSync(join(src, "About the site.md"), "This place.\n\nold about line\n");
+  const about = writePoemDir({ "about.md": '---\nsource: "About the site.md"\n---\nThis place.\n' });
+  acceptAbout(src, about);
+  return { src, poems, about };
+}
+
+describe("checkNotes with the about note", () => {
+  it("reports nothing for an unchanged about note", () => {
+    const { src, poems, about } = setupWithAbout();
+    expect(checkNotes(src, poems, about)).toEqual({ edited: [], new: [], missing: [] });
+  });
+
+  it("reports an edited about note under the about slug", () => {
+    const { src, poems, about } = setupWithAbout();
+    writeFileSync(join(src, "About the site.md"), "This place.\n\nnew about line\n");
+    const [e] = checkNotes(src, poems, about).edited;
+    expect(e).toMatchObject({ slug: "about", source: "About the site.md", published: true });
+    expect(e.diff).toContain("+new about line");
+  });
+
+  it("reports a deleted about note as missing", () => {
+    const { src, poems, about } = setupWithAbout();
+    rmSync(join(src, "About the site.md"));
+    expect(checkNotes(src, poems, about).missing).toContainEqual({
+      slug: "about",
+      source: "About the site.md",
+    });
+  });
+
+  it("never lists the about note as new, even without an about folder", () => {
+    const { src, poems } = setupWithAbout();
+    expect(checkNotes(src, poems).new).not.toContain("About the site.md");
+  });
+});
+
 describe("formatReport", () => {
+  it("names the about copy in the Edited instructions", () => {
+    const { src, poems, about } = setupWithAbout();
+    writeFileSync(join(src, "About the site.md"), "changed\n");
+    expect(formatReport(checkNotes(src, poems, about))).toContain("content/about.md");
+  });
+
   it("formats each section with a heading and marks drafts", () => {
     const { src, poems } = setup();
     writeFileSync(join(src, "Undertow.md"), "draft placeholder, edited\n");

@@ -6,6 +6,7 @@ import path from "node:path";
 
 import { createTwoFilesPatch } from "diff";
 
+import { ABOUT_NOTE, ABOUT_SLUG } from "./about.ts";
 import { parseFrontmatter } from "./frontmatter.ts";
 import { knownSources, listNotes } from "./importer.ts";
 
@@ -15,7 +16,19 @@ export interface CheckReport {
   missing: { slug: string; source: string }[];
 }
 
-export function checkNotes(sourceDir: string, poemsDir: string): CheckReport {
+/** The diff from a snapshot to its note, or null when they match byte for byte. */
+function noteDiff(notePath: string, snapshotPath: string, from: string, to: string): string | null {
+  const note = readFileSync(notePath);
+  const snapshot = existsSync(snapshotPath) ? readFileSync(snapshotPath) : Buffer.alloc(0);
+  if (note.equals(snapshot)) return null;
+  return createTwoFilesPatch(from, to, snapshot.toString("utf8"), note.toString("utf8"));
+}
+
+/**
+ * Poems are checked against their snapshots in poemsDir. When aboutDir is
+ * given and holds about.md, the about note is checked too, as slug "about".
+ */
+export function checkNotes(sourceDir: string, poemsDir: string, aboutDir?: string): CheckReport {
   const notes = new Set(listNotes(sourceDir));
   const known = knownSources(poemsDir);
   const report: CheckReport = { edited: [], new: [], missing: [] };
@@ -26,23 +39,33 @@ export function checkNotes(sourceDir: string, poemsDir: string): CheckReport {
       report.missing.push({ slug, source });
       continue;
     }
-    const note = readFileSync(path.join(sourceDir, source));
-    const snapshotPath = path.join(poemsDir, ".source", `${slug}.md`);
-    const snapshot = existsSync(snapshotPath) ? readFileSync(snapshotPath) : Buffer.alloc(0);
-    if (note.equals(snapshot)) continue;
+    const diff = noteDiff(
+      path.join(sourceDir, source),
+      path.join(poemsDir, ".source", `${slug}.md`),
+      `snapshot/${slug}.md`,
+      `obsidian/${source}`,
+    );
+    if (diff === null) continue;
 
     const { data } = parseFrontmatter(readFileSync(path.join(poemsDir, `${slug}.md`), "utf8"));
-    report.edited.push({
-      slug,
-      source,
-      published: data.published === "true",
-      diff: createTwoFilesPatch(
-        `snapshot/${slug}.md`,
-        `obsidian/${source}`,
-        snapshot.toString("utf8"),
-        note.toString("utf8"),
-      ),
-    });
+    report.edited.push({ slug, source, published: data.published === "true", diff });
+  }
+
+  if (aboutDir && existsSync(path.join(aboutDir, `${ABOUT_SLUG}.md`))) {
+    const notePath = path.join(sourceDir, ABOUT_NOTE);
+    if (!existsSync(notePath)) {
+      report.missing.push({ slug: ABOUT_SLUG, source: ABOUT_NOTE });
+    } else {
+      const diff = noteDiff(
+        notePath,
+        path.join(aboutDir, ".source", `${ABOUT_SLUG}.md`),
+        `snapshot/${ABOUT_SLUG}.md`,
+        `obsidian/${ABOUT_NOTE}`,
+      );
+      if (diff !== null) {
+        report.edited.push({ slug: ABOUT_SLUG, source: ABOUT_NOTE, published: true, diff });
+      }
+    }
   }
 
   report.new = [...notes].filter((note) => !known.has(note));
@@ -60,7 +83,7 @@ export function formatReport(report: CheckReport): string {
     sections.push(
       [
         `Edited (${edited.length})`,
-        "Apply each change to content/poems/<slug>.md by hand, then run: pnpm poems:accept <slug>",
+        "Apply each change to its repo copy by hand (content/poems/<slug>.md, or content/about.md for about), then run: pnpm poems:accept <slug>",
         ...edited.map(
           (e) => `\n${e.slug}${e.published ? "" : " (draft)"}  ← ${e.source}\n${e.diff.trimEnd()}`,
         ),
