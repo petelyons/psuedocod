@@ -62,4 +62,9 @@ describe("Home", () => {
 
     expect(screen.queryByRole("link", { name: /catalogue/i })).toBeNull();
   });
+  it("links to the about page, even with nothing published", () => {
+    process.env.POEMS_DIR = writePoemDir({});
+    render(<Home />);
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+  });
 });

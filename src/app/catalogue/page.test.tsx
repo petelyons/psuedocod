@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { poemFile, writePoemDir } from "@/lib/poems/test-helpers";
@@ -59,5 +59,12 @@ describe("CataloguePage", () => {
 
   it("titles the page", () => {
     expect(metadata.title).toBe("Catalogue · psuedocod");
+  });
+  it("links to the about page from its footer", () => {
+    process.env.POEMS_DIR = writePoemDir(three);
+    render(<CataloguePage />);
+    expect(
+      within(screen.getByRole("contentinfo")).getByRole("link", { name: "About" }),
+    ).toHaveAttribute("href", "/about");
   });
 });

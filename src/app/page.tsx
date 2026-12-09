@@ -12,7 +12,13 @@ export default function Home() {
     <main className="cod-ground relative flex min-h-screen flex-col overflow-hidden font-mono">
       <header className="flex items-center justify-between border-b border-cod-bone/15 px-6 py-4 text-[0.6875rem] uppercase tracking-[0.22em] text-cod-bone/60 sm:px-10">
         <span>Specimen 001 &middot; North Atlantic</span>
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-3 sm:gap-5">
+          <Link
+            href="/about"
+            className="whitespace-nowrap text-cod-bone underline decoration-cod-bone/40 underline-offset-4 hover:decoration-cod-bone"
+          >
+            About
+          </Link>
           {count > 0 && (
             <Link
               href="/catalogue"

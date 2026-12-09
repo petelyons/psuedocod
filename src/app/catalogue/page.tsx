@@ -49,6 +49,9 @@ export default function CataloguePage() {
 
       <CatalogueBar as="footer">
         <span>© Pete Lyons · All rights reserved</span>
+        <Link href="/about" className="hover:text-cod-bone">
+          About
+        </Link>
       </CatalogueBar>
     </main>
   );
